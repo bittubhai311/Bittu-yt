@@ -57,9 +57,37 @@ The compiled debug APK will be generated at:
 gradle :app:testDebugUnitTest
 ```
 
-### 4. Release Builds
+### 4. Release Builds & Signing
 
 Release signing in `app/build.gradle.kts` reads credentials from environment variables so no secrets are stored in source control:
-- `KEYSTORE_PATH`: Path to your release `.jks` keystore
+- `KEYSTORE_PATH`: Path to your release `.jks` keystore (defaults to `my-upload-key.jks` at the project root)
 - `STORE_PASSWORD`: Keystore password
-- `KEY_PASSWORD`: Key password (alias: `upload`)
+- `KEY_PASSWORD`: Key password (key alias must be `upload`)
+
+To generate a release keystore locally (keep it backed up securely and never commit it to Git):
+
+```bash
+keytool -genkeypair -v \
+  -keystore my-upload-key.jks \
+  -alias upload \
+  -keyalg RSA \
+  -keysize 2048 \
+  -validity 10000
+```
+
+Then build the signed Release APK:
+
+```bash
+export KEYSTORE_PATH="$(pwd)/my-upload-key.jks"
+export STORE_PASSWORD="your-store-password"
+export KEY_PASSWORD="your-key-password"
+./gradlew assembleRelease
+```
+
+The signed Release APK will be generated at:
+`app/build/outputs/apk/release/app-release.apk`
+
+For CI builds in GitHub Actions (`.github/workflows/build-apk.yml`), add repository secrets `KEYSTORE_BASE64` (base64-encoded `.jks`), `STORE_PASSWORD`, and `KEY_PASSWORD` to automatically build and upload `AppInfo-release-apk`.
+
+> **Note on Local JSON Storage:** `app_info_data.json` is written to `Android/data/com.appinfo.android/files/app_info_data.json` (with zero storage permissions required). On Android 11+ (Scoped Storage), browsing `Android/data/` directly may require a computer via USB/ADB or a compatible file manager.
+

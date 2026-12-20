@@ -64,6 +64,7 @@ fun SettingsScreen(
     val lastScanTime by viewModel.lastScanTime.collectAsStateWithLifecycle()
 
     val dateFormat = remember { SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()) }
+    val localJsonFilePath = remember(viewModel) { viewModel.getLocalJsonFilePath() }
 
     // On-demand permission request triggered only when user explicitly turns ON the notification toggle
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -394,7 +395,7 @@ fun SettingsScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "All apps and version history are automatically saved in one local JSON file at ${viewModel.getLocalJsonFilePath()}. No cloud or external network requests.",
+                            text = "All apps and version history are automatically saved in one local JSON file at $localJsonFilePath. No cloud or external network requests.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

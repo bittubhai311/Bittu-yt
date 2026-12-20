@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import java.io.File
 import java.io.IOException
+import java.util.Locale
 
 /**
  * Stores all tracked app information and version history in a single local JSON file
@@ -133,7 +134,7 @@ class LocalJsonStorage(
             // Include every app from apps table plus any history-only uninstalled packages
             val orderedPackages = LinkedHashSet<String>(apps.size + historyByPkg.size)
             apps.sortedWith(
-                compareBy<AppEntity> { it.appName.lowercase() }.thenBy { it.packageName }
+                compareBy<AppEntity> { it.appName.lowercase(Locale.ROOT) }.thenBy { it.packageName }
             ).forEach { orderedPackages.add(it.packageName) }
             historyByPkg.keys.sorted().forEach { orderedPackages.add(it) }
 
@@ -229,7 +230,7 @@ class LocalJsonStorage(
                     '\t' -> sb.append("\\t")
                     else -> {
                         if (ch.code < 0x20) {
-                            sb.append(String.format("\\u%04x", ch.code))
+                            sb.append(String.format(Locale.ROOT, "\\u%04x", ch.code))
                         } else {
                             sb.append(ch)
                         }

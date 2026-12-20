@@ -33,7 +33,7 @@ import kotlinx.coroutines.withContext
 
 object AppIconCache {
     private val maxMemory = (Runtime.getRuntime().maxMemory() / 1024).toInt()
-    private val cacheSize = maxMemory / 8 // 1/8th of available memory
+    private val cacheSize = (maxMemory / 8).coerceAtLeast(1024) // 1/8th of available memory, min 1 MB
 
     private val lruCache = object : LruCache<String, ImageBitmap>(cacheSize) {
         override fun sizeOf(key: String, bitmap: ImageBitmap): Int {
